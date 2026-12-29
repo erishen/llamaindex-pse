@@ -29,11 +29,9 @@ from llama_index.core.workflow import (
     step,
 )
 
-from .config import settings
 from .model import create_llm
 from .prompts import load_prompt
 from .tools import TOOLS
-
 
 # 缺省 Fix 规则（legacy）：简历场景专用。任务提供 prompts/fix.md 时优先使用，
 # 未提供则回退到该简历规则，保证 resume-tailor 等既有任务行为不变。

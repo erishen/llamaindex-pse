@@ -24,11 +24,15 @@ from pathlib import Path
 
 # LlamaIndex Workflow 内部创建 event loop，需要 nest_asyncio 允许嵌套
 import nest_asyncio
+
 nest_asyncio.apply()
 
 # 运行时脱敏：发往外部 LLM / Embedding API 前遮蔽直接个人标识符
-from privacy import redact, finalize
-from llamaindex_pse.prompts import _substitute
+# 这两行刻意放在 nest_asyncio.apply() 之后导入（E402）：apply 必须早于任何
+# import 触发的 event loop 创建。
+from privacy import finalize, redact  # noqa: E402
+
+from llamaindex_pse.prompts import _substitute  # noqa: E402
 
 BASE = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE.parent.parent
@@ -523,7 +527,7 @@ def _postprocess_resume(resume: str, base_text: str = "") -> str:
     # 不会误伤正文里的「至今」二字。
     if latest_end:
         resume = re.sub(
-            rf"(\d{{4}}\.\d{{2}}\s*[-–—]\s*)至今",
+            r"(\d{4}\.\d{2}\s*[-–—]\s*)至今",
             rf"\g<1>{latest_end}",
             resume,
         )
@@ -571,7 +575,8 @@ def _postprocess_resume(resume: str, base_text: str = "") -> str:
         )
 
     # 已知幻觉数字清理：LLM 编造但源文档不存在的数据（从配置读取）
-    _hallucinated = getattr(settings, "RESUME_HALLUCINATIONS", "").split("|") if getattr(settings, "RESUME_HALLUCINATIONS", "") else []
+    _hallucinated_raw = getattr(settings, "RESUME_HALLUCINATIONS", "")
+    _hallucinated = _hallucinated_raw.split("|") if _hallucinated_raw else []
     for _h in _hallucinated:
         while _h in resume:
             # 删除该模式及其后面的逗号/顿号/空格/的
@@ -898,7 +903,13 @@ def _build_index(docs_dir: Path, subdirs: list[str], index_cache_dir: Path,
     Returns:
         retriever 或 None
     """
-    from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, StorageContext, load_index_from_storage, Document
+    from llama_index.core import (
+        Document,
+        SimpleDirectoryReader,
+        StorageContext,
+        VectorStoreIndex,
+        load_index_from_storage,
+    )
     from llama_index.core.node_parser import SentenceSplitter
 
     # 收集文件
@@ -1008,7 +1019,7 @@ async def main():
     # 加载 LlamaIndex 核心
     try:
         from llamaindex_pse.config import settings
-        from llamaindex_pse.model import create_llm, create_embedding
+        from llamaindex_pse.model import create_embedding, create_llm
         from llamaindex_pse.workflow import build_workflow
     except Exception as e:
         print(f"❌ 无法加载 llamaindex 运行环境: {e}\n（请先 `uv sync`）")
@@ -1138,7 +1149,7 @@ async def main():
             mapping_content = mapping_file.read_text(encoding="utf-8").strip()
             if mapping_content:
                 task_input += f"## 市场趋势与项目映射（项目选择决策指南）\n\n{mapping_content}\n\n"
-                print(f"   🎯 市场趋势映射已注入")
+                print("   🎯 市场趋势映射已注入")
 
         rag_keywords = settings.RESUME_RAG_KEYWORDS
         if rag_keywords:
@@ -1158,7 +1169,7 @@ async def main():
             print(f"   🎯 目标岗位已固定: {target_role}")
 
         print(f"\n🚀 自由推荐模式 (provider={args.provider}, max_retries={max_retries})")
-        print(f"   RAG 分区: Planner→市场情报, Specialist→简历源数据")
+        print("   RAG 分区: Planner→市场情报, Specialist→简历源数据")
         handler = workflow.run(
             task_input=task_input,
             task_data={"resume_source": resume_full_for_verify, "scan_result": verify_corpus},
@@ -1221,10 +1232,10 @@ async def main():
             mapping_content = mapping_file.read_text(encoding="utf-8").strip()
             if mapping_content:
                 task_input += f"## 市场趋势与项目映射（项目选择决策指南）\n\n{mapping_content}\n\n"
-                print(f"   🎯 市场趋势映射已注入")
+                print("   🎯 市场趋势映射已注入")
 
         print(f"\n🚀 JD 定制模式 (provider={args.provider}, max_retries={max_retries})")
-        print(f"   RAG 分区: Planner→市场情报, Specialist→简历源数据")
+        print("   RAG 分区: Planner→市场情报, Specialist→简历源数据")
         handler = workflow.run(
             task_input=task_input,
             task_data={"resume_source": resume_full_for_verify, "scan_result": verify_corpus},

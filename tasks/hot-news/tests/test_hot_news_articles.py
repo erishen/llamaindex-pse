@@ -8,7 +8,6 @@ import re
 from pathlib import Path
 
 import pytest
-
 import run as hn  # noqa: I001 - 本地模块由 conftest 注入 path，放第三方后
 from compliance import verify_compliance
 

@@ -73,7 +73,10 @@ class TokenStats:
         lines.append(
             f"   {'─'*12} {'─'*8} {'─'*8} {'─'*8}" + (f" {'─'*10}" if has_pricing else "")
         )
-        total_row = f"   {'合计':<12} {self.total_prompt_tokens:>8} {self.total_completion_tokens:>8} {self.total_tokens:>8}"
+        total_row = (
+            f"   {'合计':<12} {self.total_prompt_tokens:>8} "
+            f"{self.total_completion_tokens:>8} {self.total_tokens:>8}"
+        )
         if has_pricing:
             total_row += f" {self.total_cost_cny:>10.4f}"
         lines.append(total_row)

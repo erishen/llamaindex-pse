@@ -36,3 +36,9 @@ line-length = 120
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# 三引号提示词正文：按 120 列硬断会在喂给模型的文本里插入换行，改变语义
+"src/llamaindex_pse/workflow.py" = ["E501"]
+# 内嵌 CSS/HTML 模板：单行规则按 120 列硬断会把一条 CSS 规则拆成两行
+"tasks/hot-news/news_digest.py" = ["E501"]

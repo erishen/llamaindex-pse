@@ -8,6 +8,6 @@
 
 from .config import settings
 from .model import create_llm
-from .workflow import build_workflow, PSEState
+from .workflow import PSEState, build_workflow
 
 __all__ = ["build_workflow", "create_llm", "settings", "PSEState"]
