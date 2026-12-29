@@ -21,8 +21,8 @@ PY := uv run python
 install: ## 安装依赖（uv sync）
 	uv sync
 
-lint: ## 代码检查
-	uv run ruff check src/ tasks/
+lint: ## 代码检查（ruff 在 dev extra，需显式带上）
+	uv run --extra dev ruff check src/ tasks/
 
 clean: ## 清理缓存/构建产物
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
